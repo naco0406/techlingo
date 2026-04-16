@@ -29,6 +29,10 @@
   --xp-surface: #FFFBEB;
   --xp-foreground: #1A2333;
 
+  /* Code block */
+  --code-bg: #1E293B;
+  --code-text: #E2E8F0;
+
   /* 3D button depth shadows (darker shade of each variant) */
   --primary-depth: #08A589;
   --secondary-depth: #D4D8E0;
@@ -100,6 +104,8 @@
   --color-warning: var(--warning);
   --color-warning-surface: var(--warning-surface);
   --color-warning-foreground: var(--warning-foreground);
+  --color-code-bg: var(--code-bg);
+  --color-code-text: var(--code-text);
   --color-info: var(--info);
   --color-info-surface: var(--info-surface);
   --color-info-foreground: var(--info-foreground);
