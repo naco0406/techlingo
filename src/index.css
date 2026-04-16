@@ -1,0 +1,243 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── Techlingo Design Tokens ─────────────────────────────────── */
+
+:root {
+  /* Brand */
+  --primary: #0CCEAD;
+  --primary-hover: #0AA88C;
+  --primary-surface: #E6FBF6;
+  --primary-foreground: #FFFFFF;
+
+  /* Semantic */
+  --success: #78D64B;
+  --success-surface: #EEFBE5;
+  --success-foreground: #FFFFFF;
+  --danger: #FF5A5F;
+  --danger-surface: #FFF0F0;
+  --danger-foreground: #FFFFFF;
+  --warning: #FFB020;
+  --warning-surface: #FFF8E6;
+  --warning-foreground: #1A2333;
+  --info: #1CB0F6;
+  --info-surface: #E8F7FE;
+  --info-foreground: #FFFFFF;
+  --xp: #FFC940;
+  --xp-surface: #FFFBEB;
+  --xp-foreground: #1A2333;
+
+  /* 3D button depth shadows (darker shade of each variant) */
+  --primary-depth: #08A589;
+  --secondary-depth: #D4D8E0;
+  --danger-depth: #D44448;
+  --success-depth: #5DAF34;
+
+  /* Neutral */
+  --background: #F7F8FA;
+  --foreground: #1A2333;
+  --card: #FFFFFF;
+  --card-foreground: #1A2333;
+  --popover: #FFFFFF;
+  --popover-foreground: #1A2333;
+  --secondary: #EEF0F4;
+  --secondary-foreground: #374252;
+  --muted: #EEF0F4;
+  --muted-foreground: #6B7A8D;
+  --accent: #E6FBF6;
+  --accent-foreground: #0AA88C;
+  --destructive: #FF5A5F;
+  --destructive-foreground: #FFFFFF;
+
+  /* Chrome */
+  --border: #DDE1E8;
+  --input: #DDE1E8;
+  --ring: #0CCEAD;
+
+  /* Radius — app-like roundness */
+  --radius: 12px;
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-input: 12px;
+  --radius-pill: 9999px;
+}
+
+/* ── Tailwind Token Registration ─────────────────────────────── */
+
+@theme inline {
+  /* Colors: shadcn-compatible */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-surface: var(--primary-surface);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Colors: Techlingo extras */
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-success-foreground: var(--success-foreground);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-info-foreground: var(--info-foreground);
+  --color-xp: var(--xp);
+  --color-xp-surface: var(--xp-surface);
+  --color-xp-foreground: var(--xp-foreground);
+
+  /* Typography */
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: var(--radius-card);
+  --radius-button: var(--radius-button);
+  --radius-input: var(--radius-input);
+  --radius-pill: var(--radius-pill);
+
+  /* Layout */
+  --width-app: 390px;
+  --spacing-touch: 44px;
+  --spacing-bottom-nav: 64px;
+
+  /* Page transition animations */
+  --animate-slide-in-right: slide-in-right 0.25s ease-out;
+  --animate-slide-in-left: slide-in-left 0.25s ease-out;
+  --animate-fade-in: fade-in 0.2s ease-out;
+
+  /* Micro-interaction animations */
+  --animate-shake: shake 0.4s ease-in-out;
+  --animate-bounce-in: bounce-in 0.3s ease-out;
+  --animate-xp-gain: xp-gain 0.8s ease-out forwards;
+  --animate-pop: pop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --animate-pulse-glow: pulse-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── Micro-interaction keyframes ─────────────────────────────── */
+
+/* Wrong answer — horizontal shake */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+/* Correct answer — scale bounce in */
+@keyframes bounce-in {
+  0% { transform: scale(0.95); opacity: 0; }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* XP gain — number flies up and fades */
+@keyframes xp-gain {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-40px); opacity: 0; }
+}
+
+/* Celebration — elastic pop */
+@keyframes pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* Active element — pulsing glow ring */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--primary); }
+  50% { box-shadow: 0 0 0 8px transparent; }
+}
+
+/* ── Base Layer ──────────────────────────────────────────────── */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    /* Mobile app behavior */
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    touch-action: manipulation;
+    min-height: 100dvh;
+  }
+
+  /* Display font for headings */
+  h1, h2, h3, h4 {
+    font-family: 'Sora', sans-serif;
+  }
+
+  /* Prevent text selection on interactive elements (app-like feel) */
+  button, a, [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Safe area padding for bottom nav on notch devices */
+  :root {
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
