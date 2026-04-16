@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -28,12 +28,22 @@ export default function LessonPage() {
     finishSession,
   } = useLesson(category, lessonId);
 
+  // Finalize session exactly once when phase transitions to 'complete'
+  const finalizedRef = useRef(false);
+  const [sessionResult, setSessionResult] = useState<ReturnType<typeof finishSession>>(undefined);
+
+  useEffect(() => {
+    if (phase === 'complete' && !finalizedRef.current) {
+      finalizedRef.current = true;
+      setSessionResult(finishSession());
+    }
+  }, [phase, finishSession]);
+
   // Cleanup on unmount only
   useEffect(() => {
     return () => {
       useSessionStore.getState().resetSession();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount only
   }, []);
 
   if (!found) {
@@ -51,13 +61,12 @@ export default function LessonPage() {
     );
   }
 
-  if (phase === 'complete') {
-    const result = finishSession();
+  if (phase === 'complete' && sessionResult) {
     return (
       <SessionResult
         answers={answers}
         totalQuestions={totalQuestions}
-        xpEarned={result?.xpEarned ?? 0}
+        xpEarned={sessionResult.xpEarned}
         categoryPath={`/learn/${category}`}
       />
     );

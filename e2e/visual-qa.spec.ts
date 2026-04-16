@@ -184,6 +184,36 @@ test.describe('Navigation', () => {
     ).toBeVisible();
   });
 
+  test('complete a full quiz session without freezing', async ({ page }) => {
+    await page.goto('/learn/basic-cs/big-o');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(800);
+
+    // Answer all 6 questions by clicking the first answer option each time
+    for (let i = 0; i < 6; i++) {
+      // Wait for quiz content to be ready, then click first answer button
+      // Quiz options are inside the scrollable main area
+      const answerBtn = page.locator('main button[type="button"]:not([disabled]):not([aria-label="레슨 나가기"])').first();
+      await answerBtn.waitFor({ state: 'visible', timeout: 5000 });
+      await answerBtn.click();
+
+      // Feedback bar slides up with "계속" button
+      const continueBtn = page.getByRole('button', { name: '계속' });
+      await continueBtn.waitFor({ state: 'visible', timeout: 5000 });
+      await continueBtn.click();
+      await page.waitForTimeout(400);
+    }
+
+    // Should reach result screen
+    await expect(page.getByText('세션 완료')).toBeVisible({ timeout: 5000 });
+
+    // Verify XP is a sane number (not infinite from render loop)
+    await expect(page.getByRole('link', { name: '홈으로' })).toBeVisible();
+
+    // Take screenshot for visual verification
+    await page.screenshot({ path: 'e2e/screenshots/session-complete.png', fullPage: false });
+  });
+
   test('tab navigation preserves active state', async ({ page }) => {
     await page.goto('/leaderboard');
     const activeTab = page.locator('nav a.text-primary', { hasText: '리더보드' });

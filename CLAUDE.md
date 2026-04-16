@@ -65,6 +65,7 @@ CS 직군별 지식을 듀오링고 스타일로 학습하는 웹앱.
 - All component props must have an explicit type or interface (not inline).
 - **Tailwind classes only.** No inline `style={}`. Colors and spacing must use design tokens.
 - Use `cn()` from `@/lib/utils` to merge classes conditionally.
+- **No side effects in render.** Functions that mutate stores (addXp, completeLesson, etc.) must be called in useEffect or event handlers, never inline during render. Use a ref guard for one-time effects.
 
 ## Design System
 
