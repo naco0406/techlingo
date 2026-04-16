@@ -21,7 +21,10 @@ import { Button } from '@/components/ui/button';
 import { CircularProgress } from '@/components/ui/circular-progress';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { curriculum } from '@/data/curriculum';
 import { cn } from '@/lib/utils';
+import { useProgressStore } from '@/store/progress-store';
+import { useUserStore } from '@/store/user-store';
 
 /* ── Mock data ──────────────────────────────────────────────── */
 
@@ -56,32 +59,21 @@ interface CategoryData {
   status: 'unlocked' | 'locked';
 }
 
-const mockUser: UserData = {
-  name: '학습자',
-  dailyXpEarned: 35,
-  dailyXpGoal: 50,
-  streak: 7,
-  totalXp: 920,
-  completedLessons: 11,
-  accuracy: 87,
+const DAILY_XP_GOAL = 50;
+
+const iconMap: Record<string, React.ReactNode> = {
+  code: <Code className="size-5" />,
+  globe: <Globe className="size-5" />,
+  server: <Server className="size-5" />,
+  database: <Database className="size-5" />,
 };
 
-const mockTodayLesson: TodayLesson = {
-  category: 'basic-cs',
-  categoryLabel: 'Basic CS',
-  title: '해시 테이블',
-  description: '해시 함수와 충돌 해결 방법을 알아보세요',
-  duration: '5분',
-  href: '/learn/basic-cs/lesson-3',
-  continuing: 'resume',
+const colorMap: Record<string, { bg: string; text: string }> = {
+  primary: { bg: 'bg-primary-surface', text: 'text-primary' },
+  warning: { bg: 'bg-warning-surface', text: 'text-warning' },
+  success: { bg: 'bg-success-surface', text: 'text-success' },
+  danger: { bg: 'bg-danger-surface', text: 'text-danger' },
 };
-
-const mockCategories: CategoryData[] = [
-  { id: 'basic-cs', title: 'Basic CS', icon: <Code className="size-5" />, completed: 8, total: 24, accentBg: 'bg-primary-surface', accentText: 'text-primary', status: 'unlocked' },
-  { id: 'frontend', title: 'Frontend', icon: <Globe className="size-5" />, completed: 3, total: 20, accentBg: 'bg-warning-surface', accentText: 'text-warning', status: 'unlocked' },
-  { id: 'backend', title: 'Backend', icon: <Server className="size-5" />, completed: 0, total: 22, accentBg: 'bg-success-surface', accentText: 'text-success', status: 'unlocked' },
-  { id: 'infra', title: 'Infra', icon: <Database className="size-5" />, completed: 0, total: 18, accentBg: 'bg-danger-surface', accentText: 'text-danger', status: 'locked' },
-];
 
 /* ── Sub-components ─────────────────────────────────────────── */
 
@@ -246,20 +238,75 @@ function StatsSection({ user }: { user: UserData }) {
 
 export default function HomePage() {
   const [loading, setLoading] = useState(true);
+  const user = useUserStore();
+  const progressStore = useProgressStore();
 
   useEffect(() => {
+    user.checkStreak();
     const timer = setTimeout(() => setLoading(false), 600);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
   }, []);
 
   if (loading) return <DashboardSkeleton />;
 
+  // Compute total completed lessons across all categories
+  const totalCompleted = curriculum.reduce(
+    (sum, cat) => sum + progressStore.getCompletedCount(cat.id),
+    0,
+  );
+
+  // Build user data from store
+  const userData: UserData = {
+    name: user.name,
+    dailyXpEarned: Math.min(user.xp % DAILY_XP_GOAL, DAILY_XP_GOAL),
+    dailyXpGoal: DAILY_XP_GOAL,
+    streak: user.streak,
+    totalXp: user.xp,
+    completedLessons: totalCompleted,
+    accuracy: 87, // TODO: compute from progress store
+  };
+
+  // Find next incomplete lesson for "today's lesson"
+  const basicCs = curriculum.find((c) => c.id === 'basic-cs');
+  const nextLesson = basicCs?.lessons.find(
+    (l) => !progressStore.isLessonCompleted('basic-cs', l.id),
+  );
+  const todayLesson: TodayLesson | null = nextLesson
+    ? {
+        category: 'basic-cs',
+        categoryLabel: 'Basic CS',
+        title: nextLesson.title,
+        description: nextLesson.description,
+        duration: `${Math.max(3, nextLesson.questions.length)}분`,
+        href: `/learn/basic-cs/${nextLesson.id}`,
+        continuing: progressStore.getCompletedCount('basic-cs') > 0 ? 'resume' : 'start',
+      }
+    : null;
+
+  // Build category cards from curriculum
+  const categories: CategoryData[] = curriculum.map((cat) => {
+    const defaultColor = { bg: 'bg-primary-surface', text: 'text-primary' };
+    const colors = colorMap[cat.color] ?? defaultColor;
+    const completed = progressStore.getCompletedCount(cat.id);
+    return {
+      id: cat.id,
+      title: cat.title,
+      icon: iconMap[cat.icon] ?? <Code className="size-5" />,
+      completed,
+      total: cat.lessons.length,
+      accentBg: colors.bg,
+      accentText: colors.text,
+      status: cat.lessons.length > 0 ? 'unlocked' : 'locked',
+    };
+  });
+
   return (
     <div className="flex flex-col gap-6 p-4 pb-6">
-      <HeaderSection user={mockUser} />
-      <TodayLessonCard lesson={mockTodayLesson} />
-      <CategoryGrid categories={mockCategories} />
-      <StatsSection user={mockUser} />
+      <HeaderSection user={userData} />
+      {todayLesson && <TodayLessonCard lesson={todayLesson} />}
+      <CategoryGrid categories={categories} />
+      <StatsSection user={userData} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { BottomNav } from '@/components/layout/bottom-nav';
 import { PageTransition } from '@/components/layout/page-transition';
 import { TopBar } from '@/components/layout/top-bar';
 import { useLessonContext } from '@/lib/lesson-context';
+import { useUserStore } from '@/store/user-store';
 
 import routes from '~react-pages';
 
@@ -19,15 +20,16 @@ function AppRoutes() {
 export function AppShell() {
   const { pathname } = useLocation();
   const isLessonMode = LESSON_ROUTE_RE.test(pathname);
-  const lesson = useLessonContext();
+  const lessonCtx = useLessonContext();
+  const user = useUserStore();
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-app flex-col bg-background">
       {/* TopBar: pinned to top */}
       <TopBar
         {...(isLessonMode
-          ? { mode: 'lesson' as const, progress: lesson.progress, hearts: lesson.hearts }
-          : { mode: 'default' as const, xp: 240, streak: 7, hearts: 5 })}
+          ? { mode: 'lesson' as const, progress: lessonCtx.progress, hearts: lessonCtx.hearts }
+          : { mode: 'default' as const, xp: user.xp, streak: user.streak, hearts: user.hearts })}
       />
 
       {/* Content: only this region scrolls */}

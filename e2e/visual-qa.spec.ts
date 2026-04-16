@@ -6,7 +6,7 @@ const ROUTES = [
   { path: '/', name: 'home' },
   { path: '/learn', name: 'learn-categories' },
   { path: '/learn/basic-cs', name: 'learn-lessons' },
-  { path: '/learn/basic-cs/lesson-3', name: 'lesson-session' },
+  { path: '/learn/basic-cs/big-o', name: 'lesson-session' },
   { path: '/leaderboard', name: 'leaderboard' },
   { path: '/profile', name: 'profile' },
 ];
@@ -171,9 +171,9 @@ test.describe('Navigation', () => {
     await page.locator('a', { hasText: 'Basic CS' }).click();
     await expect(page).toHaveURL('/learn/basic-cs');
 
-    // Tap available lesson
-    await page.locator('a[href="/learn/basic-cs/lesson-3"]').click();
-    await expect(page).toHaveURL('/learn/basic-cs/lesson-3');
+    // Tap first available lesson (from curriculum data)
+    await page.locator('a[href="/learn/basic-cs/big-o"]').click();
+    await expect(page).toHaveURL('/learn/basic-cs/big-o');
 
     // Bottom nav should be gone
     await expect(page.locator('nav')).toHaveCount(0);

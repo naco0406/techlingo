@@ -2,12 +2,15 @@ import { Link, useParams } from 'react-router-dom';
 
 import { CheckCircle, Circle, Lock } from 'lucide-react';
 
+import { getCategoryById } from '@/data/curriculum';
 import { cn } from '@/lib/utils';
+import { useProgressStore } from '@/store/progress-store';
 
 type LessonStatus = 'completed' | 'available' | 'locked';
 
 interface LessonItemProps {
   id: string;
+  categoryId: string;
   title: string;
   status: LessonStatus;
   xp: number;
@@ -28,8 +31,7 @@ const statusConfig: Record<LessonStatus, { icon: React.ReactNode; style: string 
   },
 };
 
-function LessonItem({ id, title, status, xp }: LessonItemProps) {
-  const { category } = useParams();
+function LessonItem({ id, categoryId, title, status, xp }: LessonItemProps) {
   const config = statusConfig[status];
 
   const content = (
@@ -52,41 +54,57 @@ function LessonItem({ id, title, status, xp }: LessonItemProps) {
 
   if (status !== 'available') return content;
 
-  return <Link to={`/learn/${category}/${id}`}>{content}</Link>;
+  return <Link to={`/learn/${categoryId}/${id}`}>{content}</Link>;
 }
 
-const categoryNames: Record<string, string> = {
-  'basic-cs': 'Basic CS',
-  frontend: 'Frontend',
-  backend: 'Backend',
-  infra: 'Infra',
-};
-
-const sampleLessons: LessonItemProps[] = [
-  { id: 'lesson-1', title: '배열과 연결 리스트', status: 'completed', xp: 15 },
-  { id: 'lesson-2', title: '스택과 큐', status: 'completed', xp: 15 },
-  { id: 'lesson-3', title: '해시 테이블', status: 'available', xp: 20 },
-  { id: 'lesson-4', title: '트리와 그래프', status: 'locked', xp: 20 },
-  { id: 'lesson-5', title: '정렬 알고리즘', status: 'locked', xp: 25 },
-  { id: 'lesson-6', title: '탐색 알고리즘', status: 'locked', xp: 25 },
-];
-
 export default function CategoryPage() {
-  const { category } = useParams();
-  const title = categoryNames[category ?? ''] ?? category;
+  const { category = '' } = useParams();
+  const progressStore = useProgressStore();
+  const categoryData = getCategoryById(category);
+
+  if (!categoryData || categoryData.lessons.length === 0) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-8">
+        <p className="text-muted-foreground">준비 중인 카테고리입니다.</p>
+      </div>
+    );
+  }
+
+  const completedCount = progressStore.getCompletedCount(category);
+
+  // Determine each lesson's status based on sequential unlock
+  const lessons = categoryData.lessons.map((lesson, i) => {
+    const isCompleted = progressStore.isLessonCompleted(category, lesson.id);
+
+    // A lesson is available if: it's the first one, or the previous one is completed
+    const prevCompleted = i === 0 || progressStore.isLessonCompleted(category, categoryData.lessons[i - 1]!.id);
+
+    let status: LessonStatus = 'locked';
+    if (isCompleted) status = 'completed';
+    else if (prevCompleted) status = 'available';
+
+    return { ...lesson, status };
+  });
 
   return (
     <div className="flex flex-col gap-5 p-4">
       <div>
-        <h1 className="font-display text-xl font-bold text-foreground">{title}</h1>
+        <h1 className="font-display text-xl font-bold text-foreground">{categoryData.title}</h1>
         <p className="text-sm text-muted-foreground">
-          {sampleLessons.filter((l) => l.status === 'completed').length}/{sampleLessons.length} 레슨 완료
+          {completedCount}/{categoryData.lessons.length} 레슨 완료
         </p>
       </div>
 
       <div className="flex flex-col gap-3">
-        {sampleLessons.map((lesson) => (
-          <LessonItem key={lesson.id} {...lesson} />
+        {lessons.map((lesson) => (
+          <LessonItem
+            key={lesson.id}
+            id={lesson.id}
+            categoryId={category}
+            title={lesson.title}
+            status={lesson.status}
+            xp={lesson.xpReward}
+          />
         ))}
       </div>
     </div>

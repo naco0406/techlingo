@@ -31,3 +31,26 @@ export interface AnswerRecord {
   correct: boolean;
   timeMs: number;
 }
+
+/* ── Curriculum ─────────────────────────────────────────────── */
+
+export interface Lesson {
+  id: string;
+  title: string;
+  description: string;
+  categoryId: string;
+  order: number;
+  questions: Question[];
+  xpReward: number;
+}
+
+export interface Category {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  color: 'primary' | 'warning' | 'success' | 'danger';
+  lessons: Lesson[];
+}
+
+export type CategoryId = 'basic-cs' | 'frontend' | 'backend' | 'infra';
