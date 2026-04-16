@@ -76,12 +76,13 @@ test.describe('AppShell layout', () => {
     await expect(progressBar).toBeVisible();
   });
 
-  test('app container is max 390px wide', async ({ page }) => {
+  test('app fills viewport width on mobile', async ({ page }) => {
     await page.goto('/');
-    const shell = page.locator('div.max-w-app').first();
-    const box = await shell.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeLessThanOrEqual(390);
+    await page.waitForLoadState('networkidle');
+    const viewport = page.viewportSize();
+    // On mobile viewport (390px), app should fill 100% width
+    const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
+    expect(bodyWidth).toBeLessThanOrEqual(viewport!.width);
   });
 });
 

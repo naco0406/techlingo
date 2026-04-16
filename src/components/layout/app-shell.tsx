@@ -26,7 +26,7 @@ export function AppShell() {
   const hearts = useUserStore((s) => s.hearts);
 
   return (
-    <div className="app-frame mx-auto flex h-dvh w-full max-w-app flex-col overflow-x-hidden bg-background">
+    <div className="mx-auto flex h-dvh w-full flex-col overflow-x-hidden bg-background sm:max-w-app">
       {/* TopBar: pinned to top */}
       <TopBar
         {...(isLessonMode
