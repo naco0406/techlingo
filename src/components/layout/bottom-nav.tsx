@@ -31,7 +31,7 @@ export function BottomNav() {
             end={tab.to === '/'}
             className={({ isActive }) =>
               cn(
-                'flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors',
+                'flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors',
                 isActive
                   ? 'text-primary'
                   : 'text-muted-foreground hover:text-foreground',

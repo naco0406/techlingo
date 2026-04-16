@@ -57,6 +57,7 @@ export function TrueFalse({ question, onAnswer }: TrueFalseProps) {
             <motion.button
               key={symbol}
               type="button"
+              aria-label={label}
               onClick={() => handleSelect(value)}
               disabled={answered}
               animate={

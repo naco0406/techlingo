@@ -96,19 +96,19 @@ export function SessionResult({ answers, totalQuestions, xpEarned, categoryPath 
         <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-sm">
           <Target className="size-5 text-primary" />
           <span className="font-display text-lg font-bold text-foreground">{accuracy}%</span>
-          <span className="text-[10px] text-muted-foreground">정답률</span>
+          <span className="text-xs text-muted-foreground">정답률</span>
         </div>
         <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-sm">
           <Trophy className="size-5 text-success" />
           <span className="font-display text-lg font-bold text-foreground">
             {correctCount}/{totalQuestions}
           </span>
-          <span className="text-[10px] text-muted-foreground">정답</span>
+          <span className="text-xs text-muted-foreground">정답</span>
         </div>
         <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-sm">
           <Clock className="size-5 text-info" />
           <span className="font-display text-lg font-bold text-foreground">{formatTime(totalTime)}</span>
-          <span className="text-[10px] text-muted-foreground">소요 시간</span>
+          <span className="text-xs text-muted-foreground">소요 시간</span>
         </div>
       </motion.div>
 

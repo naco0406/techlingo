@@ -43,7 +43,7 @@ export function TopBar(props: TopBarProps) {
 
   if (props.mode === 'lesson') {
     return (
-      <header className="flex h-14 shrink-0 items-center gap-3 px-4">
+      <header className="flex shrink-0 items-center gap-3 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <button
           type="button"
           onClick={props.onClose ?? (() => navigate(-1))}
@@ -63,7 +63,7 @@ export function TopBar(props: TopBarProps) {
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between px-4">
+    <header className="flex shrink-0 items-center justify-between px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
       <StatBadge
         icon={<Zap className="size-5 fill-xp text-xp" />}
         value={props.xp}

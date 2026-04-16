@@ -100,6 +100,7 @@ export function FillInBlank({ question, onAnswer }: FillInBlankProps) {
             <motion.button
               key={option}
               type="button"
+              aria-label={`빈칸에 ${option} 선택`}
               onClick={() => handleSelect(option)}
               disabled={answered}
               animate={chipState === 'correct' ? { scale: [1, 1.1, 1] } : {}}

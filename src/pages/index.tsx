@@ -141,7 +141,7 @@ function TodayLessonCard({ lesson }: { lesson: TodayLesson }) {
             <div className="flex size-9 items-center justify-center rounded-button bg-primary-surface">
               <Target className="size-4 text-primary" />
             </div>
-            <span className="rounded-pill bg-primary-surface px-2.5 py-0.5 text-[10px] font-semibold text-primary">
+            <span className="rounded-pill bg-primary-surface px-2.5 py-0.5 text-xs font-semibold text-primary">
               {lesson.categoryLabel}
             </span>
           </div>
@@ -190,7 +190,7 @@ function CategoryGrid({ categories }: { categories: CategoryData[] }) {
               </div>
               <div>
                 <h3 className="font-display text-sm font-bold text-foreground">{cat.title}</h3>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {cat.completed}/{cat.total} 레슨
                 </p>
               </div>
@@ -226,7 +226,7 @@ function StatsSection({ user }: { user: UserData }) {
           <div key={stat.label} className="flex flex-col items-center gap-1.5 rounded-card bg-card p-3 shadow-sm">
             {stat.icon}
             <span className="font-display text-lg font-bold text-foreground">{stat.value}</span>
-            <span className="text-[10px] text-muted-foreground">{stat.label}</span>
+            <span className="text-xs text-muted-foreground">{stat.label}</span>
           </div>
         ))}
       </div>
@@ -238,31 +238,41 @@ function StatsSection({ user }: { user: UserData }) {
 
 export default function HomePage() {
   const [loading, setLoading] = useState(true);
-  const user = useUserStore();
-  const progressStore = useProgressStore();
+  const userName = useUserStore((s) => s.name);
+  const userXp = useUserStore((s) => s.xp);
+  const userStreak = useUserStore((s) => s.streak);
+  const lessonProgress = useProgressStore((s) => s.lessonProgress);
 
   useEffect(() => {
-    user.checkStreak();
+    useUserStore.getState().checkStreak();
     const timer = setTimeout(() => setLoading(false), 600);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
   }, []);
 
   if (loading) return <DashboardSkeleton />;
 
-  // Compute total completed lessons across all categories
+  // Helper: count completed lessons for a category
+  function countCompleted(catId: string): number {
+    return Object.entries(lessonProgress).filter(
+      ([k, v]) => k.startsWith(`${catId}/`) && v.completed,
+    ).length;
+  }
+  function isComplete(catId: string, lId: string): boolean {
+    return lessonProgress[`${catId}/${lId}`]?.completed ?? false;
+  }
+
   const totalCompleted = curriculum.reduce(
-    (sum, cat) => sum + progressStore.getCompletedCount(cat.id),
+    (sum, cat) => sum + countCompleted(cat.id),
     0,
   );
 
   // Build user data from store
   const userData: UserData = {
-    name: user.name,
-    dailyXpEarned: Math.min(user.xp % DAILY_XP_GOAL, DAILY_XP_GOAL),
+    name: userName,
+    dailyXpEarned: Math.min(userXp % DAILY_XP_GOAL, DAILY_XP_GOAL),
     dailyXpGoal: DAILY_XP_GOAL,
-    streak: user.streak,
-    totalXp: user.xp,
+    streak: userStreak,
+    totalXp: userXp,
     completedLessons: totalCompleted,
     accuracy: 87, // TODO: compute from progress store
   };
@@ -270,7 +280,7 @@ export default function HomePage() {
   // Find next incomplete lesson for "today's lesson"
   const basicCs = curriculum.find((c) => c.id === 'basic-cs');
   const nextLesson = basicCs?.lessons.find(
-    (l) => !progressStore.isLessonCompleted('basic-cs', l.id),
+    (l) => !isComplete('basic-cs', l.id),
   );
   const todayLesson: TodayLesson | null = nextLesson
     ? {
@@ -280,7 +290,7 @@ export default function HomePage() {
         description: nextLesson.description,
         duration: `${Math.max(3, nextLesson.questions.length)}분`,
         href: `/learn/basic-cs/${nextLesson.id}`,
-        continuing: progressStore.getCompletedCount('basic-cs') > 0 ? 'resume' : 'start',
+        continuing: countCompleted('basic-cs') > 0 ? 'resume' : 'start',
       }
     : null;
 
@@ -288,7 +298,7 @@ export default function HomePage() {
   const categories: CategoryData[] = curriculum.map((cat) => {
     const defaultColor = { bg: 'bg-primary-surface', text: 'text-primary' };
     const colors = colorMap[cat.color] ?? defaultColor;
-    const completed = progressStore.getCompletedCount(cat.id);
+    const completed = countCompleted(cat.id);
     return {
       id: cat.id,
       title: cat.title,

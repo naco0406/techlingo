@@ -21,7 +21,9 @@ export function AppShell() {
   const { pathname } = useLocation();
   const isLessonMode = LESSON_ROUTE_RE.test(pathname);
   const lessonCtx = useLessonContext();
-  const user = useUserStore();
+  const xp = useUserStore((s) => s.xp);
+  const streak = useUserStore((s) => s.streak);
+  const hearts = useUserStore((s) => s.hearts);
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-app flex-col bg-background">
@@ -29,7 +31,7 @@ export function AppShell() {
       <TopBar
         {...(isLessonMode
           ? { mode: 'lesson' as const, progress: lessonCtx.progress, hearts: lessonCtx.hearts }
-          : { mode: 'default' as const, xp: user.xp, streak: user.streak, hearts: user.hearts })}
+          : { mode: 'default' as const, xp, streak, hearts })}
       />
 
       {/* Content: only this region scrolls */}

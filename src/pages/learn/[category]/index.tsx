@@ -59,7 +59,7 @@ function LessonItem({ id, categoryId, title, status, xp }: LessonItemProps) {
 
 export default function CategoryPage() {
   const { category = '' } = useParams();
-  const progressStore = useProgressStore();
+  const lessonProgress = useProgressStore((s) => s.lessonProgress);
   const categoryData = getCategoryById(category);
 
   if (!categoryData || categoryData.lessons.length === 0) {
@@ -70,17 +70,19 @@ export default function CategoryPage() {
     );
   }
 
-  const completedCount = progressStore.getCompletedCount(category);
+  function isLessonDone(lId: string): boolean {
+    return lessonProgress[`${category}/${lId}`]?.completed ?? false;
+  }
+
+  const completedCount = categoryData.lessons.filter((l) => isLessonDone(l.id)).length;
 
   // Determine each lesson's status based on sequential unlock
   const lessons = categoryData.lessons.map((lesson, i) => {
-    const isCompleted = progressStore.isLessonCompleted(category, lesson.id);
-
-    // A lesson is available if: it's the first one, or the previous one is completed
-    const prevCompleted = i === 0 || progressStore.isLessonCompleted(category, categoryData.lessons[i - 1]!.id);
+    const completed = isLessonDone(lesson.id);
+    const prevCompleted = i === 0 || isLessonDone(categoryData.lessons[i - 1]!.id);
 
     let status: LessonStatus = 'locked';
-    if (isCompleted) status = 'completed';
+    if (completed) status = 'completed';
     else if (prevCompleted) status = 'available';
 
     return { ...lesson, status };

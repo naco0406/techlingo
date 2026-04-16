@@ -61,6 +61,7 @@ export function MultipleChoice({ question, onAnswer }: MultipleChoiceProps) {
             <motion.button
               key={i}
               type="button"
+              aria-label={`${String.fromCharCode(65 + i)}: ${option}`}
               onClick={() => handleSelect(i)}
               disabled={answered}
               animate={

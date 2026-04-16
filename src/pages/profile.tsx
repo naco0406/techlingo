@@ -15,7 +15,7 @@ function StatCard({ icon, label, value, bg }: StatCardProps) {
     <div className={cn('flex flex-col items-center gap-1.5 rounded-card p-4', bg)}>
       {icon}
       <span className="font-display text-lg font-bold text-foreground">{value}</span>
-      <span className="text-[10px] font-medium text-muted-foreground">{label}</span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
     </div>
   );
 }
