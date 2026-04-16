@@ -20,10 +20,10 @@ const tabs: NavTab[] = [
 export function BottomNav() {
   return (
     <nav
-      className="shrink-0 border-t border-border bg-card"
+      className="shrink-0 bg-card shadow-[0_-1px_8px_rgba(0,0,0,0.04)]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className="flex h-16 items-stretch">
+      <div className="flex h-[60px] items-stretch">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
@@ -31,7 +31,7 @@ export function BottomNav() {
             end={tab.to === '/'}
             className={({ isActive }) =>
               cn(
-                'flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors',
+                'flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors',
                 isActive
                   ? 'text-primary'
                   : 'text-muted-foreground hover:text-foreground',
@@ -42,13 +42,13 @@ export function BottomNav() {
               <>
                 <div
                   className={cn(
-                    'flex size-8 items-center justify-center rounded-pill transition-all duration-200',
-                    isActive && 'bg-primary-surface scale-110',
+                    'flex size-9 items-center justify-center rounded-pill transition-all duration-200',
+                    isActive && 'bg-primary-surface',
                   )}
                 >
                   {tab.icon}
                 </div>
-                <span>{tab.label}</span>
+                <span className="text-[11px]">{tab.label}</span>
               </>
             )}
           </NavLink>

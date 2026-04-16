@@ -93,19 +93,19 @@ export function SessionResult({ answers, totalQuestions, xpEarned, categoryPath 
         transition={{ delay: 0.8 }}
         className="grid w-full grid-cols-3 gap-3"
       >
-        <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-sm">
+        <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-[var(--shadow-card)]">
           <Target className="size-5 text-primary" />
           <span className="font-display text-lg font-bold text-foreground">{accuracy}%</span>
           <span className="text-xs text-muted-foreground">정답률</span>
         </div>
-        <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-sm">
+        <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-[var(--shadow-card)]">
           <Trophy className="size-5 text-success" />
           <span className="font-display text-lg font-bold text-foreground">
             {correctCount}/{totalQuestions}
           </span>
           <span className="text-xs text-muted-foreground">정답</span>
         </div>
-        <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-sm">
+        <div className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-[var(--shadow-card)]">
           <Clock className="size-5 text-info" />
           <span className="font-display text-lg font-bold text-foreground">{formatTime(totalTime)}</span>
           <span className="text-xs text-muted-foreground">소요 시간</span>

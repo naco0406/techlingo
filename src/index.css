@@ -127,6 +127,11 @@
   --radius-input: var(--radius-input);
   --radius-pill: var(--radius-pill);
 
+  /* Elevation — layered shadows for depth */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.08), 0 16px 40px rgba(0, 0, 0, 0.06);
+
   /* Layout */
   --width-app: 390px;
   --spacing-touch: 44px;
@@ -223,17 +228,27 @@
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
+
+    /* Hide scrollbars — app-like feel, no browser chrome */
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
   }
+
+  /* Kill scrollbars on all scrollable containers */
+  *::-webkit-scrollbar { display: none; }
+  * { scrollbar-width: none; }
 
   body {
     @apply bg-background text-foreground;
     touch-action: manipulation;
     min-height: 100dvh;
+    overflow-x: hidden;
   }
 
   /* Display font for headings */
   h1, h2, h3, h4 {
     font-family: 'Sora', sans-serif;
+    letter-spacing: -0.01em;
   }
 
   /* Prevent text selection on interactive elements (app-like feel) */

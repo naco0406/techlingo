@@ -23,7 +23,7 @@ const statusConfig: Record<LessonStatus, { icon: React.ReactNode; style: string 
   },
   available: {
     icon: <Circle className="size-6 text-primary" />,
-    style: 'border-primary/30 bg-card shadow-sm',
+    style: 'border-primary/30 bg-card shadow-[var(--shadow-card)]',
   },
   locked: {
     icon: <Lock className="size-5 text-muted-foreground" />,

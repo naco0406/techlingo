@@ -18,7 +18,7 @@ function CategoryTile({ to, title, lessons, completed, icon, accentBg, accentTex
   return (
     <Link
       to={to}
-      className="flex flex-col gap-3 rounded-card bg-card p-5 shadow-sm transition-all active:scale-[0.98]"
+      className="flex flex-col gap-3 rounded-card bg-card p-5 shadow-[var(--shadow-card)] transition-all active:scale-[0.98]"
     >
       <div className="flex items-start justify-between">
         <div className={cn('flex size-11 items-center justify-center rounded-button', accentBg)}>

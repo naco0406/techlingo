@@ -134,7 +134,7 @@ function TodayLessonCard({ lesson }: { lesson: TodayLesson }) {
       <h2 className="mb-3 font-display text-base font-bold text-foreground">오늘의 학습</h2>
       <Link
         to={lesson.href}
-        className="group flex flex-col gap-4 rounded-card bg-card p-5 shadow-sm transition-all active:scale-[0.98]"
+        className="group flex flex-col gap-4 rounded-card bg-card p-5 shadow-[var(--shadow-card)] transition-all active:scale-[0.98]"
       >
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
@@ -177,7 +177,7 @@ function CategoryGrid({ categories }: { categories: CategoryData[] }) {
           const content = (
             <div
               className={cn(
-                'flex flex-col gap-3 rounded-card bg-card p-4 shadow-sm transition-all',
+                'flex flex-col gap-3 rounded-card bg-card p-4 shadow-[var(--shadow-card)] transition-all',
                 !isLocked && 'active:scale-[0.97]',
                 isLocked && 'opacity-50',
               )}
@@ -223,7 +223,7 @@ function StatsSection({ user }: { user: UserData }) {
       <h2 className="mb-3 font-display text-base font-bold text-foreground">나의 통계</h2>
       <div className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col items-center gap-1.5 rounded-card bg-card p-3 shadow-sm">
+          <div key={stat.label} className="flex flex-col items-center gap-1.5 rounded-card bg-card p-3 shadow-[var(--shadow-card)]">
             {stat.icon}
             <span className="font-display text-lg font-bold text-foreground">{stat.value}</span>
             <span className="text-xs text-muted-foreground">{stat.label}</span>

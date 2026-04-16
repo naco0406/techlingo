@@ -43,7 +43,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Level progress */}
-      <div className="rounded-card bg-card p-4 shadow-sm">
+      <div className="rounded-card bg-card p-4 shadow-[var(--shadow-card)]">
         <div className="mb-2 flex items-center justify-between">
           <span className="font-display text-sm font-semibold text-foreground">Level 5</span>
           <span className="text-xs text-muted-foreground">920 / 1200 XP</span>

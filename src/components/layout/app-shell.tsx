@@ -26,7 +26,7 @@ export function AppShell() {
   const hearts = useUserStore((s) => s.hearts);
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-app flex-col bg-background">
+    <div className="mx-auto flex h-dvh w-full max-w-app flex-col overflow-x-hidden bg-background">
       {/* TopBar: pinned to top */}
       <TopBar
         {...(isLessonMode
@@ -43,7 +43,7 @@ export function AppShell() {
         }
       >
         <PageTransition>
-          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <main className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
             <AppRoutes />
           </main>
         </PageTransition>
