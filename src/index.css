@@ -134,6 +134,7 @@
 
   /* Layout */
   --width-app: 390px;
+  --max-width-app: 390px;
   --spacing-touch: 44px;
   --spacing-bottom-nav: 64px;
 
@@ -239,10 +240,33 @@
   * { scrollbar-width: none; }
 
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    /* On mobile: app fills viewport. On desktop: dark surround with centered app. */
+    background: var(--background);
     touch-action: manipulation;
     min-height: 100dvh;
     overflow-x: hidden;
+  }
+
+  /* Desktop: dark background behind the app frame */
+  @media (min-width: 480px) {
+    body {
+      background: linear-gradient(145deg, #0F1620 0%, #1A2333 100%);
+    }
+  }
+
+  /* Desktop: app looks like a phone frame */
+  @media (min-width: 480px) {
+    .app-frame {
+      border-radius: 24px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 8px 40px rgba(0, 0, 0, 0.3),
+        0 2px 12px rgba(0, 0, 0, 0.2);
+      margin-top: 0;
+      margin-bottom: 0;
+      max-height: 100dvh;
+    }
   }
 
   /* Display font for headings */

@@ -21,7 +21,7 @@ export interface TopBarLessonProps {
 
 export type TopBarProps = TopBarDefaultProps | TopBarLessonProps;
 
-function StatPill({
+function Stat({
   icon,
   value,
   className,
@@ -31,12 +31,7 @@ function StatPill({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        'flex items-center gap-1.5 rounded-pill bg-card px-3 py-1.5 font-display text-sm font-bold shadow-[var(--shadow-card)]',
-        className,
-      )}
-    >
+    <div className={cn('flex items-center gap-1 font-display text-[13px] font-bold', className)}>
       {icon}
       <span>{value}</span>
     </div>
@@ -48,7 +43,7 @@ export function TopBar(props: TopBarProps) {
 
   if (props.mode === 'lesson') {
     return (
-      <header className="flex shrink-0 items-center gap-3 bg-card px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <header className="flex shrink-0 items-center gap-4 px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <button
           type="button"
           onClick={props.onClose ?? (() => navigate(-1))}
@@ -58,8 +53,8 @@ export function TopBar(props: TopBarProps) {
           <X className="size-5" />
         </button>
         <ProgressBar value={props.progress} className="flex-1" />
-        <StatPill
-          icon={<Heart className="size-4 fill-danger text-danger" />}
+        <Stat
+          icon={<Heart className="size-[18px] fill-danger text-danger" />}
           value={props.hearts}
           className="text-danger"
         />
@@ -68,19 +63,19 @@ export function TopBar(props: TopBarProps) {
   }
 
   return (
-    <header className="flex shrink-0 items-center justify-between bg-card px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-      <StatPill
-        icon={<Zap className="size-5 fill-xp text-xp" />}
+    <header className="flex shrink-0 items-center justify-between px-5 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <Stat
+        icon={<Zap className="size-[22px] fill-xp text-xp" />}
         value={props.xp}
         className="text-foreground"
       />
-      <StatPill
-        icon={<Flame className="size-5 fill-warning text-warning" />}
+      <Stat
+        icon={<Flame className="size-[22px] fill-warning text-warning" />}
         value={props.streak}
         className="text-foreground"
       />
-      <StatPill
-        icon={<Heart className="size-5 fill-danger text-danger" />}
+      <Stat
+        icon={<Heart className="size-[22px] fill-danger text-danger" />}
         value={props.hearts}
         className="text-foreground"
       />
