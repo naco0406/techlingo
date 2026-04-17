@@ -1,5 +1,6 @@
 import { Flame, Heart, Trophy, Zap } from 'lucide-react';
 
+import { Teki } from '@/components/mascot/teki';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { cn } from '@/lib/utils';
 
@@ -25,8 +26,8 @@ export default function ProfilePage() {
     <div className="flex flex-col gap-6 p-4">
       {/* Avatar + name */}
       <div className="flex flex-col items-center gap-3 pt-2">
-        <div className="flex size-20 items-center justify-center rounded-pill bg-primary-surface">
-          <span className="font-display text-2xl font-bold text-primary">TL</span>
+        <div className="animate-teki-float">
+          <Teki mood="idle" size={72} />
         </div>
         <div className="text-center">
           <h1 className="font-display text-lg font-bold text-foreground">Techlingo 학습자</h1>

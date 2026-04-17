@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Clock, Target, Trophy, Zap } from 'lucide-react';
 
+import { Teki } from '@/components/mascot/teki';
 import { Button } from '@/components/ui/button';
 import type { AnswerRecord } from '@/types/quiz';
 
@@ -12,7 +13,6 @@ export interface SessionResultProps {
   answers: AnswerRecord[];
   totalQuestions: number;
   xpEarned: number;
-  categoryPath: string;
 }
 
 function useCountUp(target: number, durationMs: number) {
@@ -44,7 +44,7 @@ function formatTime(ms: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-export function SessionResult({ answers, totalQuestions, xpEarned, categoryPath }: SessionResultProps) {
+export function SessionResult({ answers, totalQuestions, xpEarned }: SessionResultProps) {
   const correctCount = answers.filter((a) => a.correct).length;
   const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
   const totalTime = answers.reduce((sum, a) => sum + a.timeMs, 0);
@@ -53,14 +53,13 @@ export function SessionResult({ answers, totalQuestions, xpEarned, categoryPath 
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-8 p-6">
-      {/* Trophy animation */}
+      {/* Teki celebrating */}
       <motion.div
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ type: 'spring', damping: 12, stiffness: 200, delay: 0.2 }}
-        className="flex size-24 items-center justify-center rounded-pill bg-xp-surface"
       >
-        <Trophy className="size-12 fill-xp text-xp" />
+        <Teki mood="celebrating" size={140} />
       </motion.div>
 
       {/* Title */}
@@ -123,7 +122,7 @@ export function SessionResult({ answers, totalQuestions, xpEarned, categoryPath 
           <Link to="/">홈으로</Link>
         </Button>
         <Button asChild variant="secondary" size="md" className="w-full">
-          <Link to={categoryPath}>다시 풀기</Link>
+          <Link to="/">돌아가기</Link>
         </Button>
       </motion.div>
     </div>

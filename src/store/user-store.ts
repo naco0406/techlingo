@@ -8,11 +8,13 @@ interface UserState {
   hearts: number;
   maxHearts: number;
   lastActiveDate: string;
+  selectedCategory: string;
 
   addXp: (amount: number) => void;
   loseHeart: () => void;
   refillHearts: () => void;
   checkStreak: () => void;
+  setSelectedCategory: (id: string) => void;
 }
 
 function todayStr(): string {
@@ -28,6 +30,7 @@ export const useUserStore = create<UserState>()(
       hearts: 5,
       maxHearts: 5,
       lastActiveDate: '',
+      selectedCategory: 'basic-cs',
 
       addXp: (amount) =>
         set((s) => ({ xp: s.xp + amount })),
@@ -37,6 +40,8 @@ export const useUserStore = create<UserState>()(
 
       refillHearts: () =>
         set((s) => ({ hearts: s.maxHearts })),
+
+      setSelectedCategory: (id) => set({ selectedCategory: id }),
 
       checkStreak: () => {
         const today = todayStr();

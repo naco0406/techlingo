@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 
-import { BookOpen, Home, Trophy, User } from 'lucide-react';
+import { Home, Trophy, User } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
@@ -12,7 +12,6 @@ interface NavTab {
 
 const tabs: NavTab[] = [
   { to: '/', label: '홈', icon: <Home className="size-5" /> },
-  { to: '/learn', label: '학습', icon: <BookOpen className="size-5" /> },
   { to: '/leaderboard', label: '리더보드', icon: <Trophy className="size-5" /> },
   { to: '/profile', label: '프로필', icon: <User className="size-5" /> },
 ];

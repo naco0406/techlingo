@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle, XCircle } from 'lucide-react';
 
+import { Teki } from '@/components/mascot/teki';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -26,11 +26,9 @@ export function QuizFeedback({ result, explanation, onContinue }: QuizFeedbackPr
           )}
         >
           <div className="flex items-start gap-3">
-            {result === 'correct' ? (
-              <CheckCircle className="mt-0.5 size-6 shrink-0 text-success" />
-            ) : (
-              <XCircle className="mt-0.5 size-6 shrink-0 text-danger" />
-            )}
+            <div className={result === 'correct' ? 'animate-teki-bounce' : 'animate-teki-droop'}>
+              <Teki mood={result === 'correct' ? 'happy' : 'sad'} size={48} />
+            </div>
             <div className="flex flex-1 flex-col gap-1">
               <p
                 className={cn(

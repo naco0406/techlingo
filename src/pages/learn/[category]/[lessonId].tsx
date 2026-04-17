@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { AnimatePresence, motion } from 'framer-motion';
 
+import { Teki } from '@/components/mascot/teki';
 import { FillInBlank } from '@/components/quiz/fill-in-blank';
 import { MultipleChoice } from '@/components/quiz/multiple-choice';
 import { QuizFeedback } from '@/components/quiz/quiz-feedback';
@@ -49,11 +50,15 @@ export default function LessonPage() {
   if (!found) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="font-display text-lg font-bold text-foreground">레슨을 찾을 수 없습니다</p>
+        <Teki mood="sad" size={80} />
+        <div>
+          <p className="font-display text-lg font-bold text-foreground">레슨을 찾을 수 없습니다</p>
+          <p className="mt-1 text-sm text-muted-foreground">다른 레슨을 찾아볼까요?</p>
+        </div>
         <button
           type="button"
           onClick={() => navigate('/learn')}
-          className="text-sm text-primary"
+          className="text-sm font-semibold text-primary"
         >
           학습 페이지로 돌아가기
         </button>
@@ -67,7 +72,6 @@ export default function LessonPage() {
         answers={answers}
         totalQuestions={totalQuestions}
         xpEarned={sessionResult.xpEarned}
-        categoryPath={`/learn/${category}`}
       />
     );
   }

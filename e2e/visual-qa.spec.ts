@@ -31,7 +31,7 @@ test.describe('AppShell layout', () => {
     await expect(nav).toBeVisible();
 
     const tabs = page.locator('nav a');
-    await expect(tabs).toHaveCount(4);
+    await expect(tabs).toHaveCount(3);
   });
 
   test('bottom nav is pinned within viewport (not pushed by content)', async ({ page }) => {
@@ -64,8 +64,8 @@ test.describe('AppShell layout', () => {
     await page.goto('/');
     const header = page.locator('header');
     await expect(header).toBeVisible();
-    // Stats should be visible (3 stat badges)
-    await expect(header.locator('svg')).toHaveCount(3);
+    // Stats (3 badges) + category selector icons (2: icon + chevron) = 5 SVGs
+    await expect(header.locator('svg')).toHaveCount(5);
   });
 
   test('top bar shows close button + progress bar on lesson', async ({ page }) => {
@@ -161,19 +161,12 @@ test.describe('Design tokens', () => {
 
 // ── 6. Navigation flow ──
 test.describe('Navigation', () => {
-  test('home → learn → category → lesson flow', async ({ page }) => {
+  test('home → lesson flow via curriculum', async ({ page }) => {
     await page.goto('/');
+    await page.waitForLoadState('networkidle');
 
-    // Tap "학습" tab
-    await page.locator('nav a', { hasText: '학습' }).click();
-    await expect(page).toHaveURL('/learn');
-
-    // Tap "Basic CS" category
-    await page.locator('a', { hasText: 'Basic CS' }).click();
-    await expect(page).toHaveURL('/learn/basic-cs');
-
-    // Tap first available lesson (from curriculum data)
-    await page.locator('a[href="/learn/basic-cs/big-o"]').click();
+    // Home now shows curriculum directly — tap the CTA button to start
+    await page.locator('a[href="/learn/basic-cs/big-o"]').first().click();
     await expect(page).toHaveURL('/learn/basic-cs/big-o');
 
     // Bottom nav should be gone

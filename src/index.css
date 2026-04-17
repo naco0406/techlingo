@@ -149,6 +149,11 @@
   --animate-xp-gain: xp-gain 0.8s ease-out forwards;
   --animate-pop: pop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
   --animate-pulse-glow: pulse-glow 1.5s ease-in-out infinite;
+
+  /* Teki mascot */
+  --animate-teki-float: teki-float 3s ease-in-out infinite;
+  --animate-teki-bounce: teki-bounce 0.6s ease-out;
+  --animate-teki-droop: teki-droop 0.4s ease-out forwards;
 }
 
 @keyframes slide-in-right {
@@ -198,6 +203,26 @@
 @keyframes xp-gain {
   0% { transform: translateY(0); opacity: 1; }
   100% { transform: translateY(-40px); opacity: 0; }
+}
+
+/* Teki mascot — idle breathing float */
+@keyframes teki-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Teki mascot — happy bounce */
+@keyframes teki-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-12px) scale(1.05); }
+  50% { transform: translateY(0) scale(0.97); }
+  70% { transform: translateY(-4px) scale(1.02); }
+}
+
+/* Teki mascot — sad droop */
+@keyframes teki-droop {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(4px) rotate(-3deg); }
 }
 
 /* Celebration — elastic pop */

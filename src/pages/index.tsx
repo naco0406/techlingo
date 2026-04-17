@@ -2,234 +2,203 @@ import { useEffect, useState } from 'react';
 
 import { Link } from 'react-router-dom';
 
-import {
-  BookOpen,
-  ChevronRight,
-  Clock,
-  Code,
-  Database,
-  Flame,
-  Globe,
-  Lock,
-  Server,
-  Target,
-  Trophy,
-  Zap,
-} from 'lucide-react';
+import { BookOpen, CheckCircle, Circle, Flame, Lock, Trophy, Zap } from 'lucide-react';
 
+import { Teki } from '@/components/mascot/teki';
 import { Button } from '@/components/ui/button';
 import { CircularProgress } from '@/components/ui/circular-progress';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { curriculum } from '@/data/curriculum';
+import { getCategoryById } from '@/data/curriculum';
 import { cn } from '@/lib/utils';
 import { useProgressStore } from '@/store/progress-store';
 import { useUserStore } from '@/store/user-store';
 
-/* ── Mock data ──────────────────────────────────────────────── */
+/* ── Types ──────────────────────────────────────────────────── */
 
-interface UserData {
-  name: string;
-  dailyXpEarned: number;
-  dailyXpGoal: number;
-  streak: number;
-  totalXp: number;
-  completedLessons: number;
-  accuracy: number;
-}
+type LessonStatus = 'completed' | 'available' | 'locked';
 
-interface TodayLesson {
-  category: string;
-  categoryLabel: string;
-  title: string;
-  description: string;
-  duration: string;
-  href: string;
-  continuing: 'resume' | 'start';
-}
-
-interface CategoryData {
+interface LessonItemData {
   id: string;
   title: string;
-  icon: React.ReactNode;
-  completed: number;
-  total: number;
-  accentBg: string;
-  accentText: string;
-  status: 'unlocked' | 'locked';
+  description: string;
+  xpReward: number;
+  status: LessonStatus;
 }
 
-const DAILY_XP_GOAL = 50;
+/* ── Skeleton ───────────────────────────────────────────────── */
 
-const iconMap: Record<string, React.ReactNode> = {
-  code: <Code className="size-5" />,
-  globe: <Globe className="size-5" />,
-  server: <Server className="size-5" />,
-  database: <Database className="size-5" />,
-};
-
-const colorMap: Record<string, { bg: string; text: string }> = {
-  primary: { bg: 'bg-primary-surface', text: 'text-primary' },
-  warning: { bg: 'bg-warning-surface', text: 'text-warning' },
-  success: { bg: 'bg-success-surface', text: 'text-success' },
-  danger: { bg: 'bg-danger-surface', text: 'text-danger' },
-};
-
-/* ── Sub-components ─────────────────────────────────────────── */
-
-function DashboardSkeleton() {
+function HomeSkeleton(): React.ReactElement {
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="flex flex-col gap-6 p-4">
       <div className="flex items-center gap-4">
-        <Skeleton className="size-20 rounded-pill" />
+        <Skeleton className="size-16 rounded-pill" />
         <div className="flex flex-1 flex-col gap-2">
           <Skeleton className="h-5 w-3/4" />
           <Skeleton className="h-3 w-1/2" />
         </div>
       </div>
-      <Skeleton className="h-40 w-full" />
-      <div className="grid grid-cols-2 gap-3">
-        <Skeleton className="h-32" />
-        <Skeleton className="h-32" />
-        <Skeleton className="h-32" />
-        <Skeleton className="h-32" />
+      <Skeleton className="h-3 w-full" />
+      {Array.from({ length: 4 }).map((_, i) => (
+        <Skeleton key={`skel-${i}`} className="h-20 w-full" />
+      ))}
+    </div>
+  );
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+
+const DAILY_XP_GOAL = 50;
+
+interface HeaderProps {
+  name: string;
+  dailyXp: number;
+  streak: number;
+}
+
+function Header({ name, dailyXp, streak }: HeaderProps): React.ReactElement {
+  const dailyPercent = Math.round((dailyXp / DAILY_XP_GOAL) * 100);
+
+  return (
+    <section className="flex items-center gap-4">
+      <div className="animate-teki-float">
+        <Teki mood="idle" size={64} />
       </div>
-      <div className="grid grid-cols-3 gap-3">
-        <Skeleton className="h-20" />
-        <Skeleton className="h-20" />
-        <Skeleton className="h-20" />
+      <div className="flex flex-1 flex-col gap-1">
+        <h1 className="font-display text-lg font-bold text-foreground">
+          안녕하세요, {name}님!
+        </h1>
+        <div className="flex items-center gap-3">
+          <CircularProgress value={dailyPercent} size={32} strokeWidth={4} color="xp">
+            <span className="font-display text-[9px] font-bold text-foreground">{dailyPercent}%</span>
+          </CircularProgress>
+          <p className="text-xs text-muted-foreground">
+            오늘 {dailyXp}/{DAILY_XP_GOAL} XP
+          </p>
+          <div className="flex items-center gap-1 rounded-pill bg-warning-surface px-2 py-0.5">
+            <Flame className="size-3 fill-warning text-warning" />
+            <span className="font-display text-xs font-bold text-warning">{streak}일</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Category Progress ──────────────────────────────────────── */
+
+interface CategoryProgressProps {
+  title: string;
+  completed: number;
+  total: number;
+}
+
+function CategoryProgress({ title, completed, total }: CategoryProgressProps): React.ReactElement {
+  const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-base font-bold text-foreground">{title}</h2>
+        <span className="text-xs font-medium text-muted-foreground">
+          {completed}/{total} 레슨 완료
+        </span>
+      </div>
+      <ProgressBar value={percent} color="primary" className="h-2" />
+    </section>
+  );
+}
+
+/* ── Lesson Item ────────────────────────────────────────────── */
+
+const statusConfig: Record<LessonStatus, { icon: React.ReactNode; style: string }> = {
+  completed: {
+    icon: <CheckCircle className="size-6 fill-success text-card" />,
+    style: 'border-success/30 bg-success-surface',
+  },
+  available: {
+    icon: <Circle className="size-6 text-primary" />,
+    style: 'border-primary/30 bg-card shadow-[var(--shadow-card)]',
+  },
+  locked: {
+    icon: <Lock className="size-5 text-muted-foreground" />,
+    style: 'border-border bg-secondary opacity-50',
+  },
+};
+
+interface LessonCardProps {
+  lesson: LessonItemData;
+  categoryId: string;
+}
+
+function LessonCard({ lesson, categoryId }: LessonCardProps): React.ReactElement {
+  const config = statusConfig[lesson.status];
+
+  const content = (
+    <div
+      className={cn(
+        'flex items-center gap-4 rounded-card border p-4 transition-all',
+        config.style,
+        lesson.status === 'available' && 'active:scale-[0.98]',
+      )}
+    >
+      <div className="flex size-10 shrink-0 items-center justify-center">{config.icon}</div>
+      <div className="flex-1">
+        <p className={cn('text-sm font-semibold', lesson.status === 'locked' ? 'text-muted-foreground' : 'text-foreground')}>
+          {lesson.title}
+        </p>
+        <p className="text-xs text-muted-foreground">{lesson.description}</p>
+      </div>
+      <span className={cn('text-xs font-bold', lesson.status === 'locked' ? 'text-muted-foreground' : 'text-primary')}>
+        +{lesson.xpReward} XP
+      </span>
+    </div>
+  );
+
+  if (lesson.status === 'available') {
+    return <Link to={`/learn/${categoryId}/${lesson.id}`}>{content}</Link>;
+  }
+  return content;
+}
+
+/* ── Empty Category ─────────────────────────────────────────── */
+
+function EmptyCategory(): React.ReactElement {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16">
+      <Teki mood="thinking" size={80} />
+      <div className="text-center">
+        <p className="font-display text-base font-bold text-foreground">준비 중이에요!</p>
+        <p className="mt-1 text-sm text-muted-foreground">곧 새로운 레슨이 추가됩니다</p>
       </div>
     </div>
   );
 }
 
-function HeaderSection({ user }: { user: UserData }) {
-  const dailyPercent = Math.round((user.dailyXpEarned / user.dailyXpGoal) * 100);
+/* ── Stats ───────────────────────────────────────────────────── */
 
-  return (
-    <section className="flex items-center gap-4">
-      <CircularProgress value={dailyPercent} size={80} strokeWidth={7} color="xp">
-        <span className="font-display text-lg font-bold text-foreground">{dailyPercent}%</span>
-      </CircularProgress>
-
-      <div className="flex flex-1 flex-col gap-1">
-        <h1 className="font-display text-lg font-bold text-foreground">
-          안녕하세요, {user.name}님!
-        </h1>
-        <p className="text-xs text-muted-foreground">
-          오늘 목표: {user.dailyXpEarned}/{user.dailyXpGoal} XP
-        </p>
-        <div className="mt-1 flex items-center gap-1.5 rounded-pill bg-warning-surface px-2.5 py-1 self-start">
-          <Flame className="size-3.5 fill-warning text-warning" />
-          <span className="font-display text-xs font-bold text-warning">{user.streak}일 연속</span>
-        </div>
-      </div>
-    </section>
-  );
+interface StatsProps {
+  totalXp: number;
+  completedLessons: number;
+  accuracy: number;
 }
 
-function TodayLessonCard({ lesson }: { lesson: TodayLesson }) {
-  return (
-    <section>
-      <h2 className="mb-3 font-display text-base font-bold text-foreground">오늘의 학습</h2>
-      <Link
-        to={lesson.href}
-        className="group flex flex-col gap-4 rounded-card bg-card p-5 shadow-[var(--shadow-card)] transition-all active:scale-[0.98]"
-      >
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-button bg-primary-surface">
-              <Target className="size-4 text-primary" />
-            </div>
-            <span className="rounded-pill bg-primary-surface px-2.5 py-0.5 text-xs font-semibold text-primary">
-              {lesson.categoryLabel}
-            </span>
-          </div>
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Clock className="size-3.5" />
-            <span className="text-xs">{lesson.duration}</span>
-          </div>
-        </div>
-
-        <div>
-          <h3 className="font-display text-xl font-bold text-foreground">{lesson.title}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{lesson.description}</p>
-        </div>
-
-        <Button size="lg" className="w-full">
-          {lesson.continuing === 'resume' ? '계속하기' : '시작하기'}
-          <ChevronRight className="size-4" />
-        </Button>
-      </Link>
-    </section>
-  );
-}
-
-function CategoryGrid({ categories }: { categories: CategoryData[] }) {
-  return (
-    <section>
-      <h2 className="mb-3 font-display text-base font-bold text-foreground">카테고리</h2>
-      <div className="grid grid-cols-2 gap-3">
-        {categories.map((cat) => {
-          const percent = cat.total > 0 ? Math.round((cat.completed / cat.total) * 100) : 0;
-          const isLocked = cat.status === 'locked';
-
-          const content = (
-            <div
-              className={cn(
-                'flex flex-col gap-3 rounded-card bg-card p-4 shadow-[var(--shadow-card)] transition-all',
-                !isLocked && 'active:scale-[0.97]',
-                isLocked && 'opacity-50',
-              )}
-            >
-              <div className="flex items-start justify-between">
-                <div className={cn('flex size-10 items-center justify-center rounded-button', cat.accentBg)}>
-                  <div className={cat.accentText}>{cat.icon}</div>
-                </div>
-                {isLocked && <Lock className="size-4 text-muted-foreground" />}
-              </div>
-              <div>
-                <h3 className="font-display text-sm font-bold text-foreground">{cat.title}</h3>
-                <p className="text-xs text-muted-foreground">
-                  {cat.completed}/{cat.total} 레슨
-                </p>
-              </div>
-              <ProgressBar value={percent} className="h-1.5" />
-            </div>
-          );
-
-          if (isLocked) return <div key={cat.id}>{content}</div>;
-
-          return (
-            <Link key={cat.id} to={`/learn/${cat.id}`}>
-              {content}
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function StatsSection({ user }: { user: UserData }) {
+function Stats({ totalXp, completedLessons, accuracy }: StatsProps): React.ReactElement {
   const stats = [
-    { icon: <Zap className="size-4 fill-xp text-xp" />, label: '총 XP', value: user.totalXp.toLocaleString() },
-    { icon: <BookOpen className="size-4 text-primary" />, label: '완료 레슨', value: String(user.completedLessons) },
-    { icon: <Trophy className="size-4 text-warning" />, label: '정답률', value: `${user.accuracy}%` },
+    { icon: <Zap className="size-4 fill-xp text-xp" />, label: '총 XP', value: totalXp.toLocaleString() },
+    { icon: <BookOpen className="size-4 text-primary" />, label: '완료 레슨', value: String(completedLessons) },
+    { icon: <Trophy className="size-4 text-warning" />, label: '정답률', value: `${accuracy}%` },
   ];
 
   return (
-    <section>
-      <h2 className="mb-3 font-display text-base font-bold text-foreground">나의 통계</h2>
-      <div className="grid grid-cols-3 gap-2">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col items-center gap-1.5 rounded-card bg-card p-3 shadow-[var(--shadow-card)]">
-            {stat.icon}
-            <span className="font-display text-lg font-bold text-foreground">{stat.value}</span>
-            <span className="text-xs text-muted-foreground">{stat.label}</span>
-          </div>
-        ))}
-      </div>
+    <section className="grid grid-cols-3 gap-2">
+      {stats.map((stat) => (
+        <div key={stat.label} className="flex flex-col items-center gap-1 rounded-card bg-card p-3 shadow-[var(--shadow-card)]">
+          {stat.icon}
+          <span className="font-display text-lg font-bold text-foreground">{stat.value}</span>
+          <span className="text-xs text-muted-foreground">{stat.label}</span>
+        </div>
+      ))}
     </section>
   );
 }
@@ -241,82 +210,85 @@ export default function HomePage() {
   const userName = useUserStore((s) => s.name);
   const userXp = useUserStore((s) => s.xp);
   const userStreak = useUserStore((s) => s.streak);
+  const selectedCategory = useUserStore((s) => s.selectedCategory);
   const lessonProgress = useProgressStore((s) => s.lessonProgress);
 
   useEffect(() => {
     useUserStore.getState().checkStreak();
-    const timer = setTimeout(() => setLoading(false), 600);
+    const timer = setTimeout(() => setLoading(false), 400);
     return () => clearTimeout(timer);
   }, []);
 
-  if (loading) return <DashboardSkeleton />;
+  if (loading) return <HomeSkeleton />;
 
-  // Helper: count completed lessons for a category
+  const categoryData = getCategoryById(selectedCategory);
+
+  // Count completed lessons across all categories
   function countCompleted(catId: string): number {
     return Object.entries(lessonProgress).filter(
       ([k, v]) => k.startsWith(`${catId}/`) && v.completed,
     ).length;
   }
-  function isComplete(catId: string, lId: string): boolean {
-    return lessonProgress[`${catId}/${lId}`]?.completed ?? false;
-  }
 
-  const totalCompleted = curriculum.reduce(
-    (sum, cat) => sum + countCompleted(cat.id),
-    0,
-  );
+  const totalCompleted = Object.values(lessonProgress).filter((v) => v.completed).length;
+  const completedInCategory = categoryData ? countCompleted(selectedCategory) : 0;
 
-  // Build user data from store
-  const userData: UserData = {
-    name: userName,
-    dailyXpEarned: Math.min(userXp % DAILY_XP_GOAL, DAILY_XP_GOAL),
-    dailyXpGoal: DAILY_XP_GOAL,
-    streak: userStreak,
-    totalXp: userXp,
-    completedLessons: totalCompleted,
-    accuracy: 87, // TODO: compute from progress store
-  };
+  // Build lesson list with sequential unlock
+  const lessons: LessonItemData[] = categoryData
+    ? categoryData.lessons.map((lesson, i) => {
+        const completed = lessonProgress[`${selectedCategory}/${lesson.id}`]?.completed ?? false;
+        const prevCompleted = i === 0 || (lessonProgress[`${selectedCategory}/${categoryData.lessons[i - 1]!.id}`]?.completed ?? false);
 
-  // Find next incomplete lesson for "today's lesson"
-  const basicCs = curriculum.find((c) => c.id === 'basic-cs');
-  const nextLesson = basicCs?.lessons.find(
-    (l) => !isComplete('basic-cs', l.id),
-  );
-  const todayLesson: TodayLesson | null = nextLesson
-    ? {
-        category: 'basic-cs',
-        categoryLabel: 'Basic CS',
-        title: nextLesson.title,
-        description: nextLesson.description,
-        duration: `${Math.max(3, nextLesson.questions.length)}분`,
-        href: `/learn/basic-cs/${nextLesson.id}`,
-        continuing: countCompleted('basic-cs') > 0 ? 'resume' : 'start',
-      }
-    : null;
+        let status: LessonStatus = 'locked';
+        if (completed) status = 'completed';
+        else if (prevCompleted) status = 'available';
 
-  // Build category cards from curriculum
-  const categories: CategoryData[] = curriculum.map((cat) => {
-    const defaultColor = { bg: 'bg-primary-surface', text: 'text-primary' };
-    const colors = colorMap[cat.color] ?? defaultColor;
-    const completed = countCompleted(cat.id);
-    return {
-      id: cat.id,
-      title: cat.title,
-      icon: iconMap[cat.icon] ?? <Code className="size-5" />,
-      completed,
-      total: cat.lessons.length,
-      accentBg: colors.bg,
-      accentText: colors.text,
-      status: cat.lessons.length > 0 ? 'unlocked' : 'locked',
-    };
-  });
+        return {
+          id: lesson.id,
+          title: lesson.title,
+          description: lesson.description,
+          xpReward: lesson.xpReward,
+          status,
+        };
+      })
+    : [];
+
+  // Find next available lesson for CTA
+  const nextLesson = lessons.find((l) => l.status === 'available');
 
   return (
     <div className="flex flex-col gap-6 p-4 pb-6">
-      <HeaderSection user={userData} />
-      {todayLesson && <TodayLessonCard lesson={todayLesson} />}
-      <CategoryGrid categories={categories} />
-      <StatsSection user={userData} />
+      <Header name={userName} dailyXp={Math.min(userXp % DAILY_XP_GOAL, DAILY_XP_GOAL)} streak={userStreak} />
+
+      {categoryData && categoryData.lessons.length > 0 ? (
+        <>
+          <CategoryProgress
+            title={categoryData.title}
+            completed={completedInCategory}
+            total={categoryData.lessons.length}
+          />
+
+          {/* Next lesson CTA */}
+          {nextLesson && (
+            <Button asChild size="lg" className="w-full">
+              <Link to={`/learn/${selectedCategory}/${nextLesson.id}`}>
+                {completedInCategory > 0 ? '계속하기' : '학습 시작하기'}
+              </Link>
+            </Button>
+          )}
+
+          {/* Lesson path */}
+          <section className="flex flex-col gap-3">
+            {lessons.map((lesson) => (
+              <LessonCard key={lesson.id} lesson={lesson} categoryId={selectedCategory} />
+            ))}
+          </section>
+
+          <Stats totalXp={userXp} completedLessons={totalCompleted} accuracy={87} />
+        </>
+      ) : (
+        <EmptyCategory />
+      )}
     </div>
   );
 }
