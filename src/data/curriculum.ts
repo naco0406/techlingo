@@ -1,4 +1,5 @@
 import type { Category, Lesson } from '@/types/quiz';
+import { infraLessons } from './infra-lessons';
 
 export const curriculum: Category[] = [
   {
@@ -355,7 +356,7 @@ export const curriculum: Category[] = [
     description: '클라우드, CI/CD, 컨테이너, 모니터링',
     icon: 'database',
     color: 'danger',
-    lessons: [],
+    lessons: infraLessons,
   },
 ];
 
